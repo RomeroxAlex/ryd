@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RYD — Políticas Legales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F2EC;
+      --surface: #EDEAE2;
+      --ink: #1A1814;
+      --ink-dim: #6B6860;
+      --ink-muted: #9B9890;
+      --accent: #C84B2F;
+      --accent-light: #F5E8E4;
+      --border: #D8D4CC;
+      --white: #FEFCF8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 max(24px, calc((100vw - 820px) / 2));
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px; color: var(--ink); text-decoration: none;
+    }
+
+    .nav-logo-badge {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+    }
+
+    .nav-tabs {
+      display: flex; gap: 2px;
+      background: var(--surface);
+      border-radius: 8px; padding: 3px;
+    }
+
+    .nav-tab {
+      padding: 6px 16px; border-radius: 6px; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s; color: var(--ink-dim);
+      background: transparent;
+      text-decoration: none; display: inline-block;
+    }
+
+    .nav-tab.active, .nav-tab:hover {
+      background: var(--white); color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 64px max(24px, calc((100vw - 820px) / 2)) 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-light);
+      padding: 5px 12px; border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(36px, 5vw, 52px);
+      line-height: 1.1; color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 em {
+      font-style: italic; color: var(--accent);
+    }
+
+    .hero-meta {
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      font-size: 13px; color: var(--ink-muted); margin-top: 20px;
+    }
+
+    .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
+
+    /* ── LAYOUT ── */
+    .layout {
+      padding: 0 max(24px, calc((100vw - 820px) / 2));
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 0;
+      align-items: start;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: sticky; top: 60px;
+      padding: 40px 32px 40px 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .sidebar-section { margin-bottom: 28px; }
+
+    .sidebar-label {
+      font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--ink-muted); margin-bottom: 10px; display: block;
+    }
+
+    .sidebar-link {
+      display: block; padding: 7px 10px; border-radius: 6px;
+      font-size: 13px; font-weight: 400; color: var(--ink-dim);
+      text-decoration: none; transition: all 0.12s;
+      border-left: 2px solid transparent;
+    }
+
+    .sidebar-link:hover {
+      color: var(--ink); background: var(--surface);
+      border-left-color: var(--accent);
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      padding: 48px 0 80px 48px;
+    }
+
+    /* Sections */
+    .doc-section {
+      margin-bottom: 56px;
+      scroll-margin-top: 80px;
+    }
+
+    .section-number {
+      font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+      color: var(--accent); letter-spacing: 0.1em;
+      margin-bottom: 8px; display: block;
+    }
+
+    .doc-section h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px; color: var(--ink);
+      margin-bottom: 16px; line-height: 1.2;
+    }
+
+    .doc-section p {
+      color: var(--ink-dim); font-size: 14.5px;
+      margin-bottom: 14px; line-height: 1.75;
+    }
+
+    .doc-section ul, .doc-section ol {
+      color: var(--ink-dim); font-size: 14.5px;
+      padding-left: 20px; margin-bottom: 14px;
+    }
+
+    .doc-section li { margin-bottom: 8px; line-height: 1.7; }
+
+    /* Highlight box */
+    .highlight-box {
+      background: var(--accent-light);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px; margin: 20px 0;
+    }
+
+    .highlight-box p {
+      color: #7A2415 !important; margin: 0 !important; font-weight: 500;
+    }
+
+    /* Info grid */
+    .info-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin: 20px 0;
+    }
+
+    .info-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px 18px;
+    }
+
+    .info-card-label {
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink-muted); margin-bottom: 6px; display: block;
+    }
+
+    .info-card-value { font-size: 14px; font-weight: 500; color: var(--ink); }
+
+    /* Divider */
+    .doc-divider {
+      border: none; border-top: 1px solid var(--border);
+      margin: 48px 0;
+    }
+
+    /* Chapter header */
+    .chapter-header {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 24px;
+      margin-bottom: 32px; display: flex; align-items: center; gap: 16px;
+    }
+
+    .chapter-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--white); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+
+    .chapter-title { font-family: 'DM Serif Display', serif; font-size: 20px; }
+    .chapter-subtitle { font-size: 13px; color: var(--ink-dim); margin-top: 2px; }
+
+    /* Contact */
+    .contact-card {
+      background: var(--ink); color: var(--white);
+      border-radius: 14px; padding: 28px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px; margin-top: 32px;
+    }
+
+    .contact-card h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 4px; }
+    .contact-card p { font-size: 13px; opacity: 0.6; }
+
+    .contact-link {
+      padding: 12px 22px; background: var(--white); color: var(--ink);
+      border-radius: 8px; font-weight: 600; font-size: 14px;
+      text-decoration: none; white-space: nowrap;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px max(24px, calc((100vw - 820px) / 2));
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      font-size: 12px; color: var(--ink-muted);
+    }
+
+    /* Mobile */
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { padding: 32px 0 60px; }
+      .info-grid { grid-template-columns: 1fr; }
+      .contact-card { flex-direction: column; }
+      nav { padding: 0 20px; }
+      .hero { padding: 40px 20px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <div class="nav-logo-badge">
+        <svg width="18" height="12" viewBox="0 0 22 14" fill="none">
+          <path d="M2 12 L2 4 Q2 2 4 2 L8 2 Q10 2 10 4 L10 6 Q10 8 8 8 L4 8 M8 8 L10 12 M14 12 L20 2 L20 12 M14 12 L14 2"
+            stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      RYD
+    </a>
+    <div class="nav-tabs">
+      <a class="nav-tab active" href="#privacidad">Privacidad</a>
+      <a class="nav-tab" href="#terminos">Términos</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+      Documentos Legales
+    </div>
+    <h1>Políticas de <em>privacidad</em><br>y términos de uso</h1>
+    <div class="hero-meta">
+      <span>RYD — Carpooling UES</span>
+      <span class="dot"></span>
+      <span>Aplicable en El Salvador</span>
+      <span class="dot"></span>
+      <span>Vigente desde enero 2025</span>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <span class="sidebar-label">Privacidad</span>
+        <a class="sidebar-link" href="#privacidad">Introducción</a>
+        <a class="sidebar-link" href="#datos-recopilados">Datos recopilados</a>
+        <a class="sidebar-link" href="#uso-datos">Uso de datos</a>
+        <a class="sidebar-link" href="#gps">Geolocalización</a>
+        <a class="sidebar-link" href="#compartir">Compartir datos</a>
+        <a class="sidebar-link" href="#derechos">Tus derechos</a>
+        <a class="sidebar-link" href="#seguridad">Seguridad</a>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">Términos</span>
+        <a class="sidebar-link" href="#terminos">Introducción</a>
+        <a class="sidebar-link" href="#elegibilidad">Elegibilidad</a>
+        <a class="sidebar-link" href="#conductor">Conductor</a>
+        <a class="sidebar-link" href="#pasajero">Pasajero</a>
+        <a class="sidebar-link" href="#tarifas">Tarifas</a>
+        <a class="sidebar-link" href="#prohibiciones">Prohibiciones</a>
+        <a class="sidebar-link" href="#responsabilidad">Responsabilidad</a>
+      </div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">Contacto</span>
+        <a class="sidebar-link" href="mailto:ryd@ues.edu.sv">ryd@ues.edu.sv</a>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- ══════════════════════════════════════════
+           POLÍTICA DE PRIVACIDAD
+      ══════════════════════════════════════════ -->
+      <div id="privacidad" class="doc-section">
+        <div class="chapter-header">
+          <div class="chapter-icon">🔒</div>
+          <div>
+            <div class="chapter-title">Política de Privacidad</div>
+            <div class="chapter-subtitle">Cómo protegemos y usamos tu información</div>
+          </div>
+        </div>
+
+        <p>
+          En RYD, plataforma de carpooling exclusiva para la comunidad de la Universidad de El Salvador (UES),
+          tomamos muy en serio la privacidad de nuestros usuarios. Este documento describe qué información
+          recopilamos, cómo la usamos y cómo la protegemos.
+        </p>
+        <p>
+          Al usar la aplicación RYD con tu correo institucional <strong>@ues.edu.sv</strong>, aceptas las
+          prácticas descritas en esta política.
+        </p>
+      </div>
+
+      <div id="datos-recopilados" class="doc-section">
+        <span class="section-number">01</span>
+        <h2>Datos que recopilamos</h2>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <span class="info-card-label">Identidad</span>
+            <div class="info-card-value">Nombre, apellidos, correo @ues.edu.sv</div>
+          </div>
+          <div class="info-card">
+            <span class="info-card-label">Documentos</span>
+            <div class="info-card-value">DUI, licencia de conducir (solo conductores)</div>
+          </div>
+          <div class="info-card">
+            <span class="info-card-label">Ubicación</span>
+            <div class="info-card-value">GPS en tiempo real durante los viajes activos</div>
+          </div>
+          <div class="info-card">
+            <span class="info-card-label">Actividad</span>
+            <div class="info-card-value">Viajes realizados, valoraciones, pagos</div>
+          </div>
+        </div>
+
+        <p>
+          También recopilamos datos técnicos como el modelo de dispositivo, sistema operativo, dirección IP
+          y registros de errores para mejorar el funcionamiento de la aplicación.
+        </p>
+      </div>
+
+      <div id="uso-datos" class="doc-section">
+        <span class="section-number">02</span>
+        <h2>Uso de tus datos</h2>
+        <p>Utilizamos tu información exclusivamente para:</p>
+        <ul>
+          <li>Verificar que eres miembro activo de la comunidad UES mediante tu correo institucional.</li>
+          <li>Permitir la publicación y búsqueda de viajes entre campus y zonas cercanas.</li>
+          <li>Calcular y mostrar la tarifa sugerida por pasajero según distancia.</li>
+          <li>Facilitar la comunicación entre conductores y pasajeros dentro de la app.</li>
+          <li>Generar estadísticas anónimas de uso para mejorar el servicio.</li>
+          <li>Notificarte sobre viajes, reservaciones y actualizaciones importantes.</li>
+        </ul>
+        <div class="highlight-box">
+          <p>🚫 No vendemos, alquilamos ni compartimos tu información personal con terceros con fines comerciales o publicitarios.</p>
+        </div>
+      </div>
+
+      <div id="gps" class="doc-section">
+        <span class="section-number">03</span>
+        <h2>Geolocalización (GPS)</h2>
+        <p>
+          RYD solicita acceso a tu ubicación en tiempo real únicamente cuando tienes un viaje activo.
+          La geolocalización se usa para:
+        </p>
+        <ul>
+          <li>Mostrar la posición del conductor a los pasajeros del viaje.</li>
+          <li>Calcular el progreso del recorrido y el tiempo estimado de llegada.</li>
+          <li>Registrar el trayecto real para verificación de paradas solicitadas.</li>
+        </ul>
+        <p>
+          Puedes revocar el permiso de ubicación en cualquier momento desde la configuración de tu dispositivo.
+          Esto limitará algunas funciones de seguimiento en tiempo real.
+        </p>
+      </div>
+
+      <div id="compartir" class="doc-section">
+        <span class="section-number">04</span>
+        <h2>Compartir información</h2>
+        <p>
+          Tu información se comparte únicamente de la siguiente forma:
+        </p>
+        <ul>
+          <li><strong>Con otros usuarios del viaje:</strong> tu nombre, foto de perfil y valoración
+            son visibles para los participantes de un viaje activo.</li>
+          <li><strong>Con proveedores de infraestructura:</strong> usamos CouchDB y Cloudinary para
+            almacenamiento de datos e imágenes, bajo contratos de confidencialidad.</li>
+          <li><strong>Por obligación legal:</strong> si una autoridad competente de El Salvador lo
+            requiere mediante proceso legal válido.</li>
+        </ul>
+      </div>
+
+      <div id="derechos" class="doc-section">
+        <span class="section-number">05</span>
+        <h2>Tus derechos</h2>
+        <p>Como usuario de RYD tienes derecho a:</p>
+        <ul>
+          <li><strong>Acceso:</strong> solicitar una copia de todos los datos que tenemos sobre ti.</li>
+          <li><strong>Corrección:</strong> actualizar información incorrecta o incompleta.</li>
+          <li><strong>Eliminación:</strong> solicitar la eliminación de tu cuenta y datos asociados.</li>
+          <li><strong>Portabilidad:</strong> recibir tus datos en formato legible por máquina.</li>
+          <li><strong>Oposición:</strong> oponerte a ciertos usos de tu información.</li>
+        </ul>
+        <p>
+          Para ejercer cualquiera de estos derechos, escríbenos a
+          <a href="mailto:ryd@ues.edu.sv" style="color: var(--accent);">ryd@ues.edu.sv</a>.
+        </p>
+      </div>
+
+      <div id="seguridad" class="doc-section">
+        <span class="section-number">06</span>
+        <h2>Seguridad</h2>
+        <p>
+          Protegemos tus datos mediante cifrado en tránsito (HTTPS/TLS), autenticación con tokens JWT
+          de vida limitada, contraseñas almacenadas con hash bcrypt y acceso restringido a bases de datos.
+        </p>
+        <p>
+          Aunque implementamos medidas técnicas razonables, ningún sistema es infalible. Te recomendamos
+          usar una contraseña única para tu cuenta RYD.
+        </p>
+      </div>
+
+      <hr class="doc-divider" />
+
+      <!-- ══════════════════════════════════════════
+           TÉRMINOS DE USO
+      ══════════════════════════════════════════ -->
+      <div id="terminos" class="doc-section">
+        <div class="chapter-header">
+          <div class="chapter-icon">📋</div>
+          <div>
+            <div class="chapter-title">Términos de Uso</div>
+            <div class="chapter-subtitle">Reglas y condiciones para usar RYD</div>
+          </div>
+        </div>
+
+        <p>
+          Estos Términos de Uso rigen el acceso y uso de la aplicación RYD por parte de los miembros
+          de la comunidad universitaria de la Universidad de El Salvador. Al registrarte, confirmas
+          que los has leído y aceptado.
+        </p>
+      </div>
+
+      <div id="elegibilidad" class="doc-section">
+        <span class="section-number">01</span>
+        <h2>Elegibilidad</h2>
+        <p>Para usar RYD debes cumplir <strong>todos</strong> los siguientes requisitos:</p>
+        <ul>
+          <li>Ser estudiante, docente o personal administrativo activo de la UES.</li>
+          <li>Contar con un correo institucional válido terminado en <strong>@ues.edu.sv</strong>.</li>
+          <li>Ser mayor de 18 años.</li>
+          <li>Proporcionar información veraz durante el registro.</li>
+        </ul>
+        <div class="highlight-box">
+          <p>⚠️ El uso de correos falsos o de terceros para registrarse resulta en la suspensión permanente de la cuenta.</p>
+        </div>
+      </div>
+
+      <div id="conductor" class="doc-section">
+        <span class="section-number">02</span>
+        <h2>Obligaciones del conductor</h2>
+        <p>Si te registras como conductor, debes:</p>
+        <ul>
+          <li>Poseer licencia de conducir vigente y válida en El Salvador.</li>
+          <li>Mantener el vehículo en condiciones mecánicas y de seguridad óptimas.</li>
+          <li>Respetar las rutas y horarios publicados en la aplicación.</li>
+          <li>No cobrar una tarifa mayor a la calculada por el sistema RYD.</li>
+          <li>Tratar a los pasajeros con respeto y profesionalismo.</li>
+          <li>No conducir bajo efectos de alcohol, drogas o cualquier sustancia que afecte la conducción.</li>
+          <li>Permitir únicamente a los pasajeros confirmados en la app abordar el vehículo.</li>
+        </ul>
+      </div>
+
+      <div id="pasajero" class="doc-section">
+        <span class="section-number">03</span>
+        <h2>Obligaciones del pasajero</h2>
+        <p>Si usas RYD como pasajero, debes:</p>
+        <ul>
+          <li>Estar puntualmente en el punto de recogida a la hora acordada.</li>
+          <li>Pagar la tarifa acordada al finalizar el viaje en la forma de pago establecida.</li>
+          <li>Tratar al conductor y a los demás pasajeros con respeto.</li>
+          <li>No solicitar desvíos o paradas no registradas en la aplicación.</li>
+          <li>Usar el cinturón de seguridad durante todo el trayecto.</li>
+          <li>No realizar actividades que distraigan al conductor.</li>
+        </ul>
+      </div>
+
+      <div id="tarifas" class="doc-section">
+        <span class="section-number">04</span>
+        <h2>Tarifas y pagos</h2>
+        <p>
+          Las tarifas en RYD son calculadas automáticamente con base en el precio del combustible,
+          la distancia del recorrido, el tipo de vehículo y el número de asientos disponibles.
+          El objetivo es cubrir únicamente el costo del combustible, no generar lucro.
+        </p>
+        <p>
+          Los métodos de pago aceptados son efectivo y transferencia bancaria. RYD no procesa
+          pagos directamente; la transacción ocurre entre conductor y pasajero.
+        </p>
+        <p>
+          No se aplican comisiones ni cargos adicionales por el uso de la plataforma durante
+          la fase actual del proyecto.
+        </p>
+      </div>
+
+      <div id="prohibiciones" class="doc-section">
+        <span class="section-number">05</span>
+        <h2>Conductas prohibidas</h2>
+        <p>Está estrictamente prohibido:</p>
+        <ul>
+          <li>Usar la plataforma con fines comerciales, como servicio de taxi o transporte remunerado.</li>
+          <li>Publicar información falsa sobre rutas, vehículos o identidad.</li>
+          <li>Acosar, intimidar o discriminar a otros usuarios.</li>
+          <li>Transportar mercancía ilegal, sustancias controladas o materiales peligrosos.</li>
+          <li>Compartir credenciales de acceso con terceros.</li>
+          <li>Intentar vulnerar la seguridad de la plataforma.</li>
+          <li>Realizar capturas o difundir datos personales de otros usuarios sin su consentimiento.</li>
+        </ul>
+      </div>
+
+      <div id="responsabilidad" class="doc-section">
+        <span class="section-number">06</span>
+        <h2>Limitación de responsabilidad</h2>
+        <p>
+          RYD es una plataforma de intermediación que conecta conductores y pasajeros de la comunidad UES.
+          No somos una empresa de transporte y no asumimos responsabilidad por:
+        </p>
+        <ul>
+          <li>Accidentes, daños o lesiones ocurridos durante los viajes.</li>
+          <li>Pérdida de objetos personales en los vehículos.</li>
+          <li>Disputas económicas entre conductores y pasajeros.</li>
+          <li>Retrasos, cancelaciones o incumplimientos de horario.</li>
+        </ul>
+        <p>
+          Cada usuario es responsable de sus propias acciones. Recomendamos a los conductores
+          verificar que su seguro vehicular cubra el transporte de pasajeros.
+        </p>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="contact-card">
+        <div>
+          <h3>¿Tienes preguntas?</h3>
+          <p>Escríbenos a nuestro correo institucional</p>
+        </div>
+        <a class="contact-link" href="mailto:ryd@ues.edu.sv">ryd@ues.edu.sv</a>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2025 RYD — Universidad de El Salvador</span>
+    <span>Última actualización: enero 2025</span>
+  </footer>
+
+  <script>
+    // Activar tab de nav según scroll
+    const sections = { privacidad: 'Privacidad', terminos: 'Términos' };
+    const tabs = document.querySelectorAll('.nav-tab');
+
+    window.addEventListener('scroll', () => {
+      const terminosEl = document.getElementById('terminos');
+      if (!terminosEl) return;
+      const isInTerminos = terminosEl.getBoundingClientRect().top < 120;
+      tabs.forEach(t => {
+        t.classList.toggle('active',
+          isInTerminos ? t.href.includes('terminos') : t.href.includes('privacidad')
+        );
+      });
+    });
+
+    // Smooth scroll en sidebar links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

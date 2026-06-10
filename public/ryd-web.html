@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RYD — Carpooling UES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0A0A0C;
+      --surface:   #111114;
+      --card:      #17171C;
+      --border:    rgba(255,255,255,0.06);
+      --border-s:  rgba(255,255,255,0.12);
+      --text:      #EEEEF2;
+      --text-dim:  rgba(238,238,242,0.55);
+      --text-muted:rgba(238,238,242,0.30);
+      --accent:    #C8F000;
+      --accent-ink:#0A0A0C;
+      --accent-dim:rgba(200,240,0,0.12);
+      --ok:        #5EE6A8;
+      --nav-h:     64px;
+      --max-w:     1140px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-s); border-radius: 3px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      display: flex; align-items: center;
+      padding: 0 clamp(20px, 5vw, 60px);
+      background: rgba(10,10,12,0.85);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 20px; letter-spacing: -0.04em;
+      color: var(--text); text-decoration: none; cursor: pointer;
+    }
+
+    .nav-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 4px;
+      margin-left: auto;
+    }
+
+    .nav-link {
+      padding: 7px 14px; border-radius: 100px;
+      background: none; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+      color: var(--text-dim); cursor: pointer; transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text); background: rgba(255,255,255,0.06);
+    }
+
+    .nav-cta {
+      margin-left: 10px; padding: 8px 18px; border-radius: 100px;
+      background: var(--accent); color: var(--accent-ink);
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700;
+      border: none; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    /* ── SECTIONS ── */
+    .section {
+      display: none; padding-top: var(--nav-h);
+      min-height: 100vh;
+    }
+    .section.active { display: block; }
+
+    .container {
+      max-width: var(--max-w); margin: 0 auto;
+      padding: 0 clamp(20px, 5vw, 60px);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: clamp(60px, 10vw, 120px) 0 clamp(40px, 6vw, 80px);
+      position: relative; overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center;
+    }
+
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-dim);
+      border: 1px solid rgba(200,240,0,0.2);
+      padding: 6px 14px; border-radius: 100px; margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: clamp(42px, 6vw, 72px);
+      line-height: 0.95; letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+
+    .hero-title span { color: var(--accent); }
+
+    .hero-desc {
+      font-size: clamp(15px, 1.8vw, 18px); color: var(--text-dim);
+      line-height: 1.65; max-width: 480px; margin-bottom: 36px;
+    }
+
+    .hero-btns {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 14px 28px; border-radius: 100px;
+      background: var(--accent); color: var(--accent-ink);
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+      border: none; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-ghost {
+      padding: 14px 28px; border-radius: 100px;
+      background: transparent; color: var(--text);
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+      border: 1px solid var(--border-s); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: var(--text-dim); }
+
+    /* App mockup */
+    .hero-visual {
+      position: relative; display: flex; justify-content: center;
+    }
+
+    .phone-mock {
+      width: 260px; height: 520px;
+      background: var(--card);
+      border: 1px solid var(--border-s);
+      border-radius: 40px;
+      overflow: hidden; position: relative;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
+    }
+
+    .phone-screen {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #111114 0%, #0A0A0C 100%);
+      padding: 24px 18px;
+    }
+
+    .phone-notch {
+      width: 80px; height: 6px; background: var(--border-s);
+      border-radius: 3px; margin: 0 auto 24px;
+    }
+
+    /* Stats */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px; margin: clamp(40px, 6vw, 80px) 0;
+    }
+
+    .stat-card {
+      padding: 28px 24px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px;
+      position: relative; overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent);
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.04em;
+      color: var(--accent); line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px; color: var(--text-dim); line-height: 1.4;
+    }
+
+    /* ── NOSOTROS / MISSION ── */
+    .page-hero {
+      padding: clamp(60px, 8vw, 100px) 0 clamp(40px, 5vw, 60px);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: clamp(40px, 6vw, 80px);
+    }
+
+    .page-kicker {
+      font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(36px, 5vw, 60px); letter-spacing: -0.04em;
+      line-height: 0.95; margin-bottom: 20px;
+    }
+
+    .page-desc {
+      font-size: 17px; color: var(--text-dim); line-height: 1.65;
+      max-width: 600px;
+    }
+
+    .grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: clamp(20px, 3vw, 40px); margin-bottom: clamp(40px, 6vw, 80px);
+    }
+
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(16px, 2vw, 28px); margin-bottom: clamp(40px, 6vw, 80px);
+    }
+
+    .info-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: clamp(24px, 3vw, 36px);
+      transition: border-color 0.2s;
+    }
+    .info-card:hover { border-color: var(--border-s); }
+
+    .info-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--accent-dim); border: 1px solid rgba(200,240,0,0.15);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px; font-size: 22px;
+    }
+
+    .info-title {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 18px; margin-bottom: 10px; letter-spacing: -0.02em;
+    }
+
+    .info-desc {
+      font-size: 14px; color: var(--text-dim); line-height: 1.65;
+    }
+
+    /* Mission/Vision cards */
+    .mv-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: clamp(32px, 4vw, 48px);
+      position: relative; overflow: hidden;
+    }
+
+    .mv-card.accent-card {
+      background: var(--accent); color: var(--accent-ink);
+    }
+
+    .mv-label {
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      opacity: 0.6; margin-bottom: 16px;
+    }
+
+    .mv-text {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: clamp(18px, 2.5vw, 26px); line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .mv-card.accent-card .mv-text { color: var(--accent-ink); }
+    .mv-card.accent-card .mv-label { color: var(--accent-ink); }
+
+    /* Team */
+    .value-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 100px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 500; margin: 4px;
+      transition: border-color 0.15s;
+    }
+    .value-pill:hover { border-color: var(--accent); }
+    .value-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+    /* ── CONTACTO ── */
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.4fr;
+      gap: clamp(32px, 5vw, 64px); margin-bottom: 80px;
+    }
+
+    .contact-info h3 {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .contact-info p {
+      font-size: 15px; color: var(--text-dim); line-height: 1.65;
+      margin-bottom: 28px;
+    }
+
+    .contact-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .contact-item-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--accent-dim); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .contact-item-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+    .contact-item-value { font-size: 14px; font-weight: 500; }
+
+    /* ── FORM ── */
+    .form-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: clamp(28px, 4vw, 44px);
+    }
+
+    .form-title {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 22px; letter-spacing: -0.02em; margin-bottom: 24px;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+
+    .field label {
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim);
+    }
+
+    .field input, .field select, .field textarea {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      padding: 12px 16px; outline: none;
+      transition: border-color 0.15s; width: 100%;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .field input::placeholder, .field textarea::placeholder { color: var(--text-muted); }
+    .field textarea { resize: vertical; min-height: 120px; }
+    .field select option { background: var(--card); }
+
+    .form-submit {
+      width: 100%; padding: 14px;
+      background: var(--accent); color: var(--accent-ink);
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+      border: none; border-radius: 100px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.15s; margin-top: 8px;
+    }
+    .form-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .form-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .success-msg {
+      display: none; text-align: center; padding: 24px;
+      background: rgba(94,230,168,0.08); border: 1px solid rgba(94,230,168,0.2);
+      border-radius: 14px; margin-top: 16px;
+    }
+    .success-msg.show { display: block; }
+    .success-msg p { color: var(--ok); font-weight: 500; }
+
+    /* ── SOPORTE ── */
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0; cursor: pointer;
+    }
+
+    .faq-question {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600; font-size: 15px;
+    }
+
+    .faq-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform 0.2s, background 0.15s;
+    }
+
+    .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--accent-dim); }
+
+    .faq-answer {
+      display: none; padding-top: 12px;
+      font-size: 14px; color: var(--text-dim); line-height: 1.7;
+    }
+    .faq-item.open .faq-answer { display: block; }
+
+    .support-categories {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 14px; margin-bottom: 48px;
+    }
+
+    .support-cat {
+      padding: 20px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px;
+      text-align: center; cursor: pointer; transition: all 0.15s;
+    }
+    .support-cat:hover { border-color: var(--accent); background: var(--accent-dim); }
+    .support-cat.selected { border-color: var(--accent); background: var(--accent-dim); }
+    .support-cat-icon { font-size: 28px; margin-bottom: 10px; }
+    .support-cat-label { font-size: 13px; font-weight: 600; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px clamp(20px, 5vw, 60px);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      font-size: 13px; color: var(--text-muted);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero-grid, .contact-grid, .grid-2 { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .stats-row, .grid-3, .support-categories { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .nav-links .nav-link { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row, .grid-3, .support-categories { grid-template-columns: 1fr; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .section.active .hero-kicker,
+    .section.active .page-kicker { animation: fadeUp 0.4s ease both; }
+    .section.active .hero-title,
+    .section.active .page-title  { animation: fadeUp 0.4s 0.08s ease both; }
+    .section.active .hero-desc,
+    .section.active .page-desc   { animation: fadeUp 0.4s 0.14s ease both; }
+    .section.active .hero-btns   { animation: fadeUp 0.4s 0.20s ease both; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" onclick="showSection('inicio')">
+      <div class="nav-badge">
+        <svg width="18" height="12" viewBox="0 0 22 14" fill="none">
+          <path d="M2 12 L2 4 Q2 2 4 2 L8 2 Q10 2 10 4 L10 6 Q10 8 8 8 L4 8 M8 8 L10 12 M14 12 L20 2 L20 12 M14 12 L14 2"
+            stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      RYD
+    </a>
+    <div class="nav-links">
+      <a class="nav-link active" id="nav-inicio"   onclick="showSection('inicio')">Inicio</a>
+      <a class="nav-link"        id="nav-nosotros"  onclick="showSection('nosotros')">Nosotros</a>
+      <a class="nav-link"        id="nav-mision"    onclick="showSection('mision')">Misión y Visión</a>
+      <a class="nav-link"        id="nav-contacto"  onclick="showSection('contacto')">Contáctenos</a>
+      <a class="nav-link"        id="nav-soporte"   onclick="showSection('soporte')">Soporte</a>
+      <a class="nav-cta"         href="legal.html" target="_blank">Políticas</a>
+    </div>
+  </nav>
+
+  <!-- ══════════════ INICIO ══════════════ -->
+  <section class="section active" id="sec-inicio">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-kicker">
+              <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
+              Exclusivo comunidad UES
+            </div>
+            <h1 class="hero-title">
+              Comparte<br />el viaje,<br /><span>divide el costo.</span>
+            </h1>
+            <p class="hero-desc">
+              RYD conecta a estudiantes, docentes y personal administrativo de la Universidad de El Salvador para compartir viajes de forma segura, económica y sostenible.
+            </p>
+            <div class="hero-btns">
+              <a class="btn-primary" onclick="showSection('nosotros')">
+                Conocer RYD
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/>
+                </svg>
+              </a>
+              <a class="btn-ghost" onclick="showSection('contacto')">Contáctenos</a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="phone-mock">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <!-- Mini UI simulada -->
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+                  <div style="width:28px;height:28px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center">
+                    <svg width="14" height="10" viewBox="0 0 22 14" fill="none"><path d="M2 12 L2 4 Q2 2 4 2 L8 2 Q10 2 10 4 L10 6 Q10 8 8 8 L4 8 M8 8 L10 12 M14 12 L20 2 L20 12 M14 12 L14 2" stroke="#0A0A0C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px">RYD</span>
+                </div>
+                <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Buenos días,</div>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:16px">María García.</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+                  <div style="background:rgba(200,240,0,0.1);border:1px solid rgba(200,240,0,0.2);border-radius:10px;padding:10px">
+                    <div style="font-size:9px;color:var(--text-muted);margin-bottom:2px">Esta semana</div>
+                    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--accent)">$12.40</div>
+                  </div>
+                  <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px">
+                    <div style="font-size:9px;color:var(--text-muted);margin-bottom:2px">Viajes</div>
+                    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px">24</div>
+                  </div>
+                </div>
+                <div style="font-size:9px;color:var(--text-muted);margin-bottom:8px;font-family:'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase">Disponibles</div>
+                <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:6px">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                      <div style="font-size:11px;font-weight:600">Sta. Ana → UES Central</div>
+                      <div style="font-size:9px;color:var(--text-muted);margin-top:2px">6:00 AM · 3 asientos</div>
+                    </div>
+                    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--accent)">$2.50</div>
+                  </div>
+                </div>
+                <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                      <div style="font-size:11px;font-weight:600">Sonsonate → UES</div>
+                      <div style="font-size:9px;color:var(--text-muted);margin-top:2px">7:15 AM · 2 asientos</div>
+                    </div>
+                    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--accent)">$3.80</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Glow -->
+            <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(200,240,0,0.06);filter:blur(60px);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Exclusivo para la comunidad UES con correo @ues.edu.sv</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">$0</div>
+          <div class="stat-label">Sin comisiones. Solo compartes el costo real del combustible</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">GPS</div>
+          <div class="stat-label">Seguimiento en tiempo real de cada viaje activo</div>
+        </div>
+      </div>
+
+      <!-- Cómo funciona -->
+      <div style="margin-bottom:80px">
+        <div style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:16px">Cómo funciona</div>
+        <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,4vw,44px);letter-spacing:-0.03em;margin-bottom:40px">Simple. Rápido. Seguro.</h2>
+        <div class="grid-3">
+          <div class="info-card">
+            <div class="info-icon">📱</div>
+            <div class="info-title">1. Regístrate</div>
+            <div class="info-desc">Crea tu cuenta con tu correo @ues.edu.sv. Solo miembros verificados de la comunidad universitaria pueden usar RYD.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">🔍</div>
+            <div class="info-title">2. Busca o publica</div>
+            <div class="info-desc">Encuentra viajes disponibles hacia tu destino o publica el tuyo con ruta, hora y asientos disponibles.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">🚗</div>
+            <div class="info-title">3. Viaja y divide</div>
+            <div class="info-desc">La tarifa se calcula automáticamente según distancia y combustible. Todos pagan su parte justa al llegar.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ NOSOTROS ══════════════ -->
+  <section class="section" id="sec-nosotros">
+    <div class="container">
+      <div class="page-hero">
+        <div class="page-kicker">Quiénes somos</div>
+        <h1 class="page-title">Nacimos en<br />la UES.</h1>
+        <p class="page-desc">RYD es un proyecto de estudiantes de la Universidad de El Salvador que busca resolver el problema de transporte de la comunidad universitaria de forma colaborativa y sostenible.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:48px">
+        <div class="info-card" style="padding:36px">
+          <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px">El problema</div>
+          <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.02em;margin-bottom:14px">El transporte universitario es costoso e ineficiente</h3>
+          <p style="font-size:14px;color:var(--text-dim);line-height:1.7">Miles de estudiantes y docentes viajan diariamente a los campus de la UES desde distintos puntos del país. Muchos hacen el mismo recorrido solos, gastando más de lo necesario en combustible o transporte público.</p>
+        </div>
+        <div class="info-card" style="padding:36px;border-color:rgba(200,240,0,0.15)">
+          <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px">La solución</div>
+          <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.02em;margin-bottom:14px">Compartir el viaje, dividir el costo</h3>
+          <p style="font-size:14px;color:var(--text-dim);line-height:1.7">RYD conecta a personas que hacen el mismo recorrido para que puedan compartirlo. El conductor recupera el costo del combustible, los pasajeros pagan menos que el transporte tradicional. Todos ganan.</p>
+        </div>
+      </div>
+
+      <div style="margin-bottom:48px">
+        <div style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:20px">Nuestros valores</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0">
+          <span class="value-pill"><span class="value-dot"></span>Confianza</span>
+          <span class="value-pill"><span class="value-dot"></span>Comunidad</span>
+          <span class="value-pill"><span class="value-dot"></span>Sostenibilidad</span>
+          <span class="value-pill"><span class="value-dot"></span>Transparencia</span>
+          <span class="value-pill"><span class="value-dot"></span>Seguridad</span>
+          <span class="value-pill"><span class="value-dot"></span>Accesibilidad</span>
+          <span class="value-pill"><span class="value-dot"></span>Innovación</span>
+          <span class="value-pill"><span class="value-dot"></span>Inclusión</span>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:80px">
+        <div class="info-card">
+          <div class="info-icon">🔐</div>
+          <div class="info-title">Acceso verificado</div>
+          <div class="info-desc">Solo correos @ues.edu.sv. Cada usuario es un miembro real de la comunidad universitaria.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">📍</div>
+          <div class="info-title">GPS en tiempo real</div>
+          <div class="info-desc">Seguimiento activo durante el viaje. Pasajeros y conductores saben siempre dónde están.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">⭐</div>
+          <div class="info-title">Sistema de valoraciones</div>
+          <div class="info-desc">Al finalizar cada viaje, conductores y pasajeros se califican mutuamente. La reputación importa.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ MISIÓN Y VISIÓN ══════════════ -->
+  <section class="section" id="sec-mision">
+    <div class="container">
+      <div class="page-hero">
+        <div class="page-kicker">Propósito</div>
+        <h1 class="page-title">Misión<br />&amp; Visión.</h1>
+        <p class="page-desc">El norte que guía cada decisión que tomamos como equipo y como plataforma.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:48px">
+        <div class="mv-card accent-card">
+          <div class="mv-label">Misión</div>
+          <p class="mv-text">Facilitar el transporte compartido dentro de la comunidad universitaria de la UES, reduciendo costos, emisiones y tiempos de viaje mediante una plataforma segura, confiable y exclusiva para sus miembros.</p>
+        </div>
+        <div class="mv-card">
+          <div class="mv-label">Visión</div>
+          <p class="mv-text">Ser la plataforma de movilidad colaborativa más utilizada por la comunidad universitaria salvadoreña, expandiéndonos a todos los campus de la UES y convirtiéndonos en un modelo de transporte sostenible para El Salvador.</p>
+        </div>
+      </div>
+
+      <div style="margin-bottom:48px">
+        <div style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:24px">Objetivos estratégicos</div>
+        <div class="grid-3">
+          <div class="info-card">
+            <div class="info-icon">🌱</div>
+            <div class="info-title">Sostenibilidad</div>
+            <div class="info-desc">Reducir la huella de carbono del transporte universitario al maximizar la ocupación de vehículos en rutas frecuentes.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">💰</div>
+            <div class="info-title">Ahorro real</div>
+            <div class="info-desc">Que cada usuario pueda dividir el costo del combustible de forma justa, ahorrando entre un 30% y 60% en transporte.</div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">🤝</div>
+            <div class="info-title">Comunidad</div>
+            <div class="info-desc">Fortalecer los lazos entre estudiantes, docentes y personal de la UES a través de experiencias de viaje compartido.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mv-card" style="margin-bottom:80px;padding:clamp(28px,4vw,48px)">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px">Nuestro compromiso</div>
+        <p style="font-size:clamp(16px,2vw,20px);color:var(--text-dim);line-height:1.65;max-width:700px">
+          Nos comprometemos a mantener RYD como una plataforma gratuita de comisiones durante su fase inicial, priorizando siempre la seguridad de la comunidad universitaria y la transparencia en el cálculo de tarifas.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ CONTACTO ══════════════ -->
+  <section class="section" id="sec-contacto">
+    <div class="container">
+      <div class="page-hero">
+        <div class="page-kicker">Contáctenos</div>
+        <h1 class="page-title">Hablemos.</h1>
+        <p class="page-desc">¿Tienes preguntas, sugerencias o quieres colaborar con RYD? Estamos aquí para escucharte.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h3>Información de contacto</h3>
+          <p>Somos un equipo de la UES. Puedes escribirnos en cualquier momento.</p>
+
+          <div class="contact-item">
+            <div class="contact-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="contact-item-label">Correo</div>
+              <div class="contact-item-value">ryd@ues.edu.sv</div>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="contact-item-label">Ubicación</div>
+              <div class="contact-item-value">Universidad de El Salvador, Ciudad Universitaria, San Salvador</div>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+            </div>
+            <div>
+              <div class="contact-item-label">Horario de atención</div>
+              <div class="contact-item-value">Lunes a viernes, 8:00 AM – 5:00 PM</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="form-title">Envíanos un mensaje</div>
+          <div class="form-row">
+            <div class="field">
+              <label>Nombre</label>
+              <input type="text" placeholder="José Funes" id="c-nombre" />
+            </div>
+            <div class="field">
+              <label>Correo</label>
+              <input type="email" placeholder="usuario@ues.edu.sv" id="c-email" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Asunto</label>
+            <select id="c-asunto">
+              <option value="">Selecciona un tema</option>
+              <option>Pregunta general sobre RYD</option>
+              <option>Propuesta de colaboración</option>
+              <option>Sugerencia de mejora</option>
+              <option>Problema con mi cuenta</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mensaje</label>
+            <textarea placeholder="Escribe tu mensaje aquí..." id="c-mensaje"></textarea>
+          </div>
+          <button class="form-submit" onclick="enviarContacto()">
+            Enviar mensaje
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9 22,2"/>
+            </svg>
+          </button>
+          <div class="success-msg" id="contacto-ok">
+            <p>✓ Mensaje enviado. Te responderemos pronto a tu correo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ SOPORTE ══════════════ -->
+  <section class="section" id="sec-soporte">
+    <div class="container">
+      <div class="page-hero">
+        <div class="page-kicker">Soporte técnico</div>
+        <h1 class="page-title">¿En qué<br />te ayudamos?</h1>
+        <p class="page-desc">Encuentra respuestas rápidas o envíanos un reporte detallado de tu problema.</p>
+      </div>
+
+      <!-- Categorías -->
+      <div style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px">Categoría del problema</div>
+      <div class="support-categories" id="support-cats">
+        <div class="support-cat selected" onclick="selectCat(this,'Cuenta y acceso')">
+          <div class="support-cat-icon">🔑</div>
+          <div class="support-cat-label">Cuenta y acceso</div>
+        </div>
+        <div class="support-cat" onclick="selectCat(this,'Viajes y reservas')">
+          <div class="support-cat-icon">🚗</div>
+          <div class="support-cat-label">Viajes y reservas</div>
+        </div>
+        <div class="support-cat" onclick="selectCat(this,'Pagos y tarifas')">
+          <div class="support-cat-icon">💳</div>
+          <div class="support-cat-label">Pagos y tarifas</div>
+        </div>
+        <div class="support-cat" onclick="selectCat(this,'GPS y mapas')">
+          <div class="support-cat-icon">📍</div>
+          <div class="support-cat-label">GPS y mapas</div>
+        </div>
+        <div class="support-cat" onclick="selectCat(this,'Reporte de usuario')">
+          <div class="support-cat-icon">⚠️</div>
+          <div class="support-cat-label">Reporte de usuario</div>
+        </div>
+        <div class="support-cat" onclick="selectCat(this,'Otro problema')">
+          <div class="support-cat-icon">💬</div>
+          <div class="support-cat-label">Otro</div>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;margin-top:48px">Preguntas frecuentes</div>
+      <div style="margin-bottom:48px">
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-question">
+            ¿Por qué no puedo registrarme con mi correo personal?
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer">RYD es exclusivo para la comunidad de la UES. Solo aceptamos correos institucionales terminados en @ues.edu.sv para garantizar que todos los usuarios sean miembros verificados de la universidad.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-question">
+            ¿Cómo se calcula la tarifa del viaje?
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer">La tarifa se calcula automáticamente dividiendo el costo estimado del combustible entre los pasajeros. La fórmula considera el precio actual del combustible en El Salvador, la distancia del recorrido, el tipo de vehículo y el número de asientos disponibles.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-question">
+            Mi cuenta aparece como "pendiente" y no puedo usar la app
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer">Debes completar tu perfil: subir foto de tu DUI y, si eres conductor, agregar tu licencia y datos del vehículo. Una vez completado el perfil, tu cuenta se activará automáticamente.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-question">
+            ¿El GPS funciona sin conexión a internet?
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer">El seguimiento en tiempo real requiere conexión a internet para enviar la ubicación al servidor. El GPS del dispositivo sí funciona sin internet, pero los demás pasajeros y el conductor no verán la ubicación actualizada hasta que haya conexión.</div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-question">
+            ¿Cómo reporto a un conductor o pasajero?
+            <div class="faq-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          </div>
+          <div class="faq-answer">Al finalizar un viaje puedes calificar al conductor o pasajero. Si hubo una situación grave, usa el formulario de soporte a continuación seleccionando "Reporte de usuario" y describe lo ocurrido con la mayor cantidad de detalles posible.</div>
+        </div>
+      </div>
+
+      <!-- Formulario soporte -->
+      <div class="form-card" style="margin-bottom:80px">
+        <div class="form-title">Reportar un problema</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Nombre completo</label>
+            <input type="text" placeholder="José Funes" id="s-nombre" />
+          </div>
+          <div class="field">
+            <label>Correo UES</label>
+            <input type="email" placeholder="usuario@ues.edu.sv" id="s-email" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Categoría</label>
+            <select id="s-categoria">
+              <option value="">Selecciona categoría</option>
+              <option>Cuenta y acceso</option>
+              <option>Viajes y reservas</option>
+              <option>Pagos y tarifas</option>
+              <option>GPS y mapas</option>
+              <option>Reporte de usuario</option>
+              <option>Error técnico</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Prioridad</label>
+            <select id="s-prioridad">
+              <option>Baja — consulta general</option>
+              <option>Media — afecta mi uso normal</option>
+              <option>Alta — no puedo usar la app</option>
+              <option>Urgente — problema de seguridad</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Descripción del problema</label>
+          <textarea placeholder="Describe con detalle qué ocurrió, qué pasos seguiste y qué mensaje de error viste..." id="s-descripcion" style="min-height:140px"></textarea>
+        </div>
+        <div class="field">
+          <label>ID de viaje (si aplica)</label>
+          <input type="text" placeholder="ej: viaje:abc123-..." id="s-viaje" />
+        </div>
+        <button class="form-submit" onclick="enviarSoporte()">
+          Enviar reporte
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9 22,2"/>
+          </svg>
+        </button>
+        <div class="success-msg" id="soporte-ok">
+          <p>✓ Reporte enviado. Número de ticket generado. Te contactaremos en menos de 24 horas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2025 RYD — Universidad de El Salvador</span>
+    <div style="display:flex;gap:20px">
+      <a onclick="showSection('nosotros')" style="cursor:pointer;color:var(--text-muted);text-decoration:none">Nosotros</a>
+      <a href="legal.html" target="_blank" style="color:var(--text-muted);text-decoration:none">Políticas</a>
+      <a onclick="showSection('contacto')" style="cursor:pointer;color:var(--text-muted);text-decoration:none">Contacto</a>
+    </div>
+  </footer>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.getElementById('sec-' + id).classList.add('active');
+      const navEl = document.getElementById('nav-' + id);
+      if (navEl) navEl.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFaq(el) {
+      el.classList.toggle('open');
+    }
+
+    let selectedCat = 'Cuenta y acceso';
+    function selectCat(el, cat) {
+      document.querySelectorAll('.support-cat').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedCat = cat;
+      document.getElementById('s-categoria').value = cat;
+    }
+
+    function enviarContacto() {
+      const nombre  = document.getElementById('c-nombre').value.trim();
+      const email   = document.getElementById('c-email').value.trim();
+      const asunto  = document.getElementById('c-asunto').value;
+      const mensaje = document.getElementById('c-mensaje').value.trim();
+      if (!nombre || !email || !asunto || !mensaje) {
+        alert('Por favor completa todos los campos.');
+        return;
+      }
+      document.getElementById('contacto-ok').classList.add('show');
+      document.getElementById('c-nombre').value = '';
+      document.getElementById('c-email').value = '';
+      document.getElementById('c-asunto').value = '';
+      document.getElementById('c-mensaje').value = '';
+    }
+
+    function enviarSoporte() {
+      const nombre = document.getElementById('s-nombre').value.trim();
+      const email  = document.getElementById('s-email').value.trim();
+      const desc   = document.getElementById('s-descripcion').value.trim();
+      if (!nombre || !email || !desc) {
+        alert('Por favor completa nombre, correo y descripción.');
+        return;
+      }
+      document.getElementById('soporte-ok').classList.add('show');
+      document.getElementById('s-nombre').value = '';
+      document.getElementById('s-email').value = '';
+      document.getElementById('s-descripcion').value = '';
+      document.getElementById('s-viaje').value = '';
+    }
+  </script>
+</body>
+</html>

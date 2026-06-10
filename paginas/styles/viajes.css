@@ -1,0 +1,90 @@
+body {
+    background-color: #ffffff; /* Fondo blanco para que todo sea uniforme */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    display: block; /* Quitamos el centrado forzado del body */
+}
+
+.contenedor-app {
+    background-color: white;
+    width: 100%;        /* Ocupa el 100% del ancho del monitor */
+    min-height: 100vh;
+    padding: 40px;      /* Más espacio en los bordes para que no se pegue a la orilla */
+    box-sizing: border-box;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 40px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 20px;
+}
+
+/* Ajuste de la lista para pantalla ancha */
+.info-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Las opciones se ponen una al lado de otra si hay espacio */
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.info-lista .item {
+    display: flex;
+    flex-direction: column; /* Título arriba, dato abajo para que se vea más moderno en PC */
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 12px;
+    border: 1px solid #eee;
+}
+
+.item span:first-child {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.dato {
+    color: #007bff; /* Un azul para resaltar los datos en pantallas grandes */
+    font-size: 1.1rem;
+}
+
+/* Mapa y Vehículo en pantalla completa */
+.mapa-preview, .vehiculo-preview {
+    margin: 30px 0;
+    border: 2px dashed #ccc;
+    border-radius: 15px;
+    padding: 20px;
+    background-color: #fafafa;
+}
+
+.mapa-preview img, .vehiculo-preview img {
+    width: 100%;
+    max-height: 500px; /* Limitamos la altura para que no tengas que scrollear infinito */
+    object-fit: cover; /* Ajusta la imagen sin deformarla */
+    border-radius: 10px;
+}
+
+/* Botón que ocupa el ancho o se ajusta */
+.btn-principal {
+    width: 100%;
+    max-width: 400px; /* El botón se ve raro si mide 1920px, mejor lo limitamos un poco */
+    display: block;
+    margin: 40px auto; /* Centrado abajo */
+    background-color: black;
+    color: white;
+    padding: 20px;
+    border: none;
+    border-radius: 50px; /* Más redondeado para un look moderno */
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+}
+
+.btn-principal:hover {
+    background-color: #333;
+    transform: scale(1.02);
+    transition: 0.2s;
+}

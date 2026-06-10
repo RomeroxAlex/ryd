@@ -1,0 +1,35 @@
+# ── VARIABLES DE ENTORNO (SEGURIDAD) ──
+# Nunca subir contraseñas ni llaves secretas
+.env
+.env.local
+.env.production
+
+# ── DEPENDENCIAS (REPOSITORIO LIGERO) ──
+# No se suben porque se vuelven a descargar con 'npm install'
+node_modules/
+jspm_packages/
+
+# ── ARCHIVOS DE COMPILACIÓN (PRODUCCIÓN) ──
+# Son carpetas generadas automáticamente al compilar el proyecto
+dist/
+build/
+.next/
+.nuxt/
+
+# ── ARCHIVOS DEL SISTEMA OPERATIVO / IDE ──
+# Archivos basura que crea tu PC o tu editor de código
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# ── DOCUMENTACIÓN INTERNA / MOCKUPS ──
+# Carpeta con el plan de diseño y especificaciones técnicas
+# Ignorar la carpeta DM que está dentro de backend
+backend/DM/
+
+claude-context/
+claude_context/
+
+RYD_Plan_Reestructuracion_BD.pdf
